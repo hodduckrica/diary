@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>한 줄 일기</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b4bd6">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한 줄 일기">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<style>
+:root{--bg:#f2f0fa;--card:#fff;--ink:#25223a;--mute:#7a7692;--line:#e1ddf0;--g:#d98a1c;--gbg:#fdf1dc;--e:#3b73d6;--ebg:#e3ecfb;--ac:#5b4bd6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16152a;--card:#201f38;--ink:#ecebf7;--mute:#9b98b8;--line:#33315a;--g:#f0b254;--gbg:#3a2f1c;--e:#7fa8f5;--ebg:#1f2f52;--ac:#a79cff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16152a;--card:#201f38;--ink:#ecebf7;--mute:#9b98b8;--line:#33315a;--g:#f0b254;--gbg:#3a2f1c;--e:#7fa8f5;--ebg:#1f2f52;--ac:#a79cff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;line-height:1.6;font-size:16px}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.streak{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.week{display:flex;gap:6px;justify-content:space-between;margin-bottom:16px}
+.day{flex:1;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:12px;padding:6px 0;text-align:center;font:inherit;font-size:12px;cursor:pointer}
+.day b{display:block;font-size:16px;color:var(--ink);font-weight:400}
+.day i{display:block;font-style:normal;height:8px;font-size:8px;line-height:8px}
+.day.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.date{font-size:18px;margin:0 0 10px}
+.moods{display:flex;gap:6px;margin-bottom:14px}
+.moods button{flex:1;font-size:24px;padding:6px 0;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;opacity:.45}
+.moods button.on{opacity:1;border-color:var(--ac);background:var(--bg)}
+label{display:block;font-size:14px;margin:12px 0 4px}
+label.g{color:var(--g)}label.e{color:var(--e)}label.n{color:var(--mute)}label.h{color:#2f9d6e}textarea.h{background:#e1f4ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) label.h{color:#6fd1a0}:root:not([data-theme="light"]) textarea.h{background:#1c3a30}}
+:root[data-theme="dark"] label.h{color:#6fd1a0}:root[data-theme="dark"] textarea.h{background:#1c3a30}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:none;height:64px}
+textarea.g{background:var(--gbg)}textarea.e{background:var(--ebg)}
+textarea:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.saved{font-size:13px;color:var(--mute);text-align:right;height:18px;margin-top:6px}
+.empty{color:var(--mute);text-align:center;padding:8px}
+.item{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
+.item:first-child{border-top:0}
+.item small{color:var(--mute)}
+.item p{margin:2px 0;font-size:15px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+#bk{display:none;margin-top:10px;height:140px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>📔 한 줄 일기</h1><div class="streak" id="streak"></div></header>
+<div class="week" id="week"></div>
+<section class="card">
+  <h2 class="date" id="date"></h2>
+  <div class="moods" id="moods"></div>
+  <label class="g" for="g">🙏 감사</label>
+  <textarea class="g" id="g" placeholder="오늘 감사한 일 한 줄"></textarea>
+  <label class="e" for="e">💪 노력</label>
+  <textarea class="e" id="e" placeholder="오늘 노력한 일 한 줄 (결과 말고 과정!)"></textarea>
+  <label class="h" for="h">🌼 오늘의 기분 좋은 일</label>
+  <textarea class="h" id="h" placeholder="기분 좋았던 순간 한 줄"></textarea>
+  <label class="n" for="n">🎁 내일의 나에게 (선택)</label>
+  <textarea id="n" placeholder="하고 싶은 말"></textarea>
+  <div class="saved" id="saved"></div>
+</section>
+<section class="card">
+  <h2 class="date">지난 기록</h2>
+  <div id="list"></div>
+</section>
+<div class="tools">
+  <button id="bkBtn">백업 텍스트 보기</button>
+  <button id="thBtn">화면 모드 바꾸기</button>
+</div>
+<textarea id="bk" readonly aria-label="백업 텍스트"></textarea>
+</main>
+<script>
+var K='onelinediary.v1',db={},cur=key(new Date()),timer;
+try{db=JSON.parse(localStorage.getItem(K)||'{}')}catch(x){}
+var DN=['일','월','화','수','목','금','토'],MO=['😢','😐','🙂','😊','🥰'];
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function label(k){var d=parse(k);return (d.getMonth()+1)+'/'+d.getDate()+' ('+DN[d.getDay()]+')'}
+function filled(k){var r=db[k];return !!(r&&(r.g||r.e||r.h))}
+function persist(){try{localStorage.setItem(K,JSON.stringify(db));return true}catch(x){return false}}
+function streak(){var d=new Date(),n=0;if(!filled(key(d)))d.setDate(d.getDate()-1);
+  while(filled(key(d))){n++;d.setDate(d.getDate()-1)}return n}
+function $(i){return document.getElementById(i)}
+function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function render(){
+  var s=streak();
+  $('streak').textContent=s?'🔥 '+s+'일 연속':'오늘 첫 줄을 써 봐요';
+  var w='',t=new Date();
+  for(var i=6;i>=0;i--){var d=new Date(t);d.setDate(t.getDate()-i);var k=key(d);
+    w+='<button class="day'+(k===cur?' sel':'')+'" data-k="'+k+'">'+DN[d.getDay()]+'<b>'+d.getDate()+'</b><i>'+(filled(k)?'●':'')+'</i></button>'}
+  $('week').innerHTML=w;
+  $('date').textContent=label(cur)+(cur===key(t)?' · 오늘':'');
+  var r=db[cur]||{};
+  $('moods').innerHTML=MO.map(function(m,i){return '<button data-m="'+i+'" class="'+(r.m===i?'on':'')+'" aria-label="기분 '+(i+1)+'">'+m+'</button>'}).join('');
+  ['g','e','h','n'].forEach(function(f){if($(f)!==document.activeElement)$(f).value=r[f]||''});
+  renderList();
+}
+function renderList(){
+  var ks=Object.keys(db).filter(filled).sort().reverse();
+  $('list').innerHTML=ks.length?ks.map(function(k){var r=db[k];
+    return '<button class="item" data-k="'+k+'"><small>'+(r.m!=null?MO[r.m]+' ':'')+label(k)+'</small>'+
+    (r.g?'<p>🙏 '+esc(r.g)+'</p>':'')+(r.e?'<p>💪 '+esc(r.e)+'</p>':'')+(r.h?'<p>🌼 '+esc(r.h)+'</p>':'')+'</button>'}).join('')
+    :'<div class="empty">아직 기록이 없어요. 위에 한 줄만 써 봐요.</div>';
+}
+function flash(msg){$('saved').textContent=msg}
+function onType(){
+  var r=db[cur]||(db[cur]={});
+  ['g','e','h','n'].forEach(function(f){r[f]=$(f).value.trim()});
+  flash('저장 중…');clearTimeout(timer);
+  timer=setTimeout(function(){
+    if(!r.g&&!r.e&&!r.h&&!r.n&&r.m==null)delete db[cur];
+    flash(persist()?'저장됨 ✓':'저장 실패: 브라우저 저장소를 확인해 주세요');
+    var s=streak();$('streak').textContent=s?'🔥 '+s+'일 연속':'오늘 첫 줄을 써 봐요';
+    var dots=document.querySelectorAll('.day');
+    dots.forEach(function(b){b.querySelector('i').textContent=filled(b.dataset.k)?'●':''});
+    renderList();
+  },500);
+}
+['g','e','h','n'].forEach(function(f){$(f).addEventListener('input',onType)});
+$('moods').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
+  var r=db[cur]||(db[cur]={}),m=+b.dataset.m;r.m=(r.m===m)?null:m;if(r.m===null)delete r.m;
+  flash(persist()?'저장됨 ✓':'저장 실패');render()});
+function pick(ev){var b=ev.target.closest('[data-k]');if(!b)return;cur=b.dataset.k;flash('');render();window.scrollTo(0,0)}
+$('week').addEventListener('click',pick);$('list').addEventListener('click',pick);
+$('bkBtn').addEventListener('click',function(){var t=$('bk');
+  if(t.style.display==='block'){t.style.display='none';return}
+  t.value=Object.keys(db).sort().map(function(k){var r=db[k];
+    return label(k)+(r.m!=null?' '+MO[r.m]:'')+'\n감사: '+(r.g||'-')+'\n노력: '+(r.e||'-')+(r.h?'\n좋은 일: '+r.h:'')+(r.n?'\n내일의 나에게: '+r.n:'')}).join('\n\n');
+  t.style.display='block';t.focus();t.select()});
+$('thBtn').addEventListener('click',function(){
+  var h=document.documentElement,dark=h.dataset.theme?h.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  h.dataset.theme=dark?'light':'dark'});
+render();
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
